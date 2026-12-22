@@ -121,7 +121,7 @@ for sid in range(1, N_SHIPMENTS + 1):
     exc_start = exc_len = direction = delta = None
     p_exc = min(0.9, 0.10 * CARRIER_RISK[carrier_id] * risk_mult)
     if random.random() < p_exc and n > 20:
-        exc_len = random.randint(1, 16)               # 30 min to 8 hours
+        exc_len = min(16, 1 + int(random.expovariate(1 / 2.5)))   # mostly short, sometimes long
         exc_start = random.randint(2, n - exc_len - 1)
         direction = random.choice([-1, 1])            # too cold or too warm
         delta = random.uniform(0.5, 8) * (half / 3)   # how far outside the range
@@ -130,7 +130,7 @@ for sid in range(1, N_SHIPMENTS + 1):
         temp = mid + random.gauss(0, half * 0.2)
         temp = max(tmin + 0.1 * half, min(tmax - 0.1 * half, temp))  # stay in range
         if exc_start is not None and exc_start <= k < exc_start + exc_len:
-            temp = (tmax if direction == 1 else tmin) + direction * delta
+           temp = max(-90, (tmax if direction == 1 else tmin) + direction * delta)
         progress = (k * 0.5) / actual_hours
         loc = origin if progress < 0.15 else (dest if progress > 0.85 else transit_hub)
         reading_id += 1
